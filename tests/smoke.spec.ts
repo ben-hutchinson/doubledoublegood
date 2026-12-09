@@ -16,6 +16,7 @@ import {
   sellContent,
   shouldShowGigTicker,
   siteRoutes,
+  smallBusinessAwards,
 } from '../src/lib/site-content';
 import {
   getOpenStatusMessage,
@@ -188,19 +189,30 @@ test.describe('public routes', () => {
   }) => {
     await page.goto('/');
 
+    const showAwards = smallBusinessAwards.enabled;
     const ticker = page.getByRole('region', {
-      name: 'Upcoming in-store shows',
+      name: showAwards ? 'Small Business Awards' : 'Upcoming in-store shows',
     });
-    const message =
-      'IN-STORE GIG - TIRED - SATURDAY 24TH OCTOBER - 4PM - FREE ENTRY';
+    const { events } = showAwards ? smallBusinessAwards : gigTickerContent;
+    const messages = events.map((event) => event.message);
+    const message = messages.join('  •  ');
 
     await expect(ticker).toBeVisible();
-    await expect(ticker.getByText(gigTickerContent.eyebrow)).toBeVisible();
+    const voteLink = ticker.getByRole('link', { name: 'Vote for us' });
+    if (showAwards) {
+      await expect(voteLink).toBeVisible();
+      await expect(voteLink).toHaveAttribute(
+        'href',
+        'https://www.leighingham.co.uk/take-action/5186/',
+      );
+    } else {
+      await expect(voteLink).toHaveCount(0);
+      await expect(ticker.getByText(gigTickerContent.eyebrow)).toBeVisible();
+    }
 
     const announcement = ticker.locator('.sr-only');
     await expect(announcement).toHaveCount(1);
-    await expect(announcement.getByRole('listitem')).toHaveCount(1);
-    await expect(announcement.getByRole('listitem')).toHaveText(message);
+    await expect(announcement.getByRole('listitem')).toHaveText(messages);
 
     const viewport = ticker.locator('.gig-ticker__viewport');
     await expect(viewport).toHaveAttribute('aria-hidden', 'true');
@@ -259,17 +271,33 @@ test.describe('public routes', () => {
     expect(shouldShowGigTicker(gigTickerContent)).toBe(true);
   });
 
-  test('home page shows the Ancient High House shopfront instead of gig artwork', async ({
+  test('home page shows the full Small Business Awards poster or High House photo', async ({
     page,
   }) => {
     await page.goto('/');
 
-    const shopfront = page.getByRole('img', {
-      name: 'The Double Double Good shopfront at the Ancient High House',
-    });
+    const { shopfrontImage } = homeWhatWeDo;
+    const { enabled, poster } = smallBusinessAwards;
+    const expectedImage = enabled ? poster : shopfrontImage;
+    const image = page.getByRole('img', { name: expectedImage.alt });
 
-    await expect(shopfront).toBeVisible();
-    await expect(shopfront).toHaveAttribute('src', /shopfront\.jpg/);
+    await expect(image).toBeVisible();
+    await expect(image).toHaveAttribute('src', expectedImage.src);
+    await expect(
+      page.getByRole('img', {
+        name: enabled ? shopfrontImage.alt : poster.alt,
+      }),
+    ).toHaveCount(0);
+
+    if (enabled) {
+      await image.scrollIntoViewIfNeeded();
+      await expect(image).toHaveJSProperty('naturalWidth', 1168);
+      const aspectRatio = await image.evaluate((element) => {
+        const { width, height } = element.getBoundingClientRect();
+        return width / height;
+      });
+      expect(aspectRatio).toBeCloseTo(1168 / 1552, 2);
+    }
     await expect(page.getByText('SOLD OUT', { exact: true })).toHaveCount(0);
     await expect(
       page.getByText('GETDOWN SERVICES IN-STORE', { exact: true }),
@@ -441,7 +469,11 @@ test.describe('public routes', () => {
   test('site photos use consistent rounded corners', async ({ page }) => {
     await page.goto('/');
     await expect(
-      page.getByRole('img', { name: homeWhatWeDo.shopfrontImage.alt }),
+      page.getByRole('img', {
+        name: smallBusinessAwards.enabled
+          ? smallBusinessAwards.poster.alt
+          : homeWhatWeDo.shopfrontImage.alt,
+      }),
     ).toHaveCSS('border-radius', '19.2px');
 
     await page.goto('/about/');

@@ -196,8 +196,17 @@ button:active,
     @apply flex min-h-12 items-center gap-3 overflow-hidden bg-stone-950 px-4 py-2 text-stone-50 sm:px-6 lg:min-h-11;
   }
 
+  .gig-ticker--awards {
+    --ticker-duration: 42s;
+    --ticker-spacing: 4rem;
+  }
+
   .gig-ticker__eyebrow {
     @apply shrink-0 rounded-full bg-[color:var(--accent)] px-3 py-1.5 text-[0.68rem] font-black tracking-[0.18em] uppercase;
+  }
+
+  .gig-ticker--awards .gig-ticker__eyebrow {
+    @apply hidden md:inline-block;
   }
 
   .gig-ticker__viewport {
@@ -222,17 +231,25 @@ button:active,
     display: flex;
     width: max-content;
     align-items: center;
-    animation: gig-ticker-marquee 22s linear infinite;
+    animation: gig-ticker-marquee var(--ticker-duration, 22s) linear infinite;
   }
 
   .gig-ticker__text {
     flex: 0 0 auto;
-    padding-right: 100vw;
+    padding-right: var(--ticker-spacing, 100vw);
     font-size: 0.875rem;
     font-weight: 700;
     letter-spacing: 0.12em;
     white-space: nowrap;
     text-transform: uppercase;
+  }
+
+  .gig-ticker--awards .gig-ticker__track {
+    animation-delay: 1s;
+  }
+
+  .gig-ticker--awards .gig-ticker__text {
+    @apply pl-5 tracking-normal normal-case;
   }
 
   .gig-ticker:is(:hover, :focus-within) .gig-ticker__track {
@@ -465,6 +482,10 @@ button:active,
       mask-image: none;
     }
 
+    .gig-ticker--awards .gig-ticker__viewport {
+      @apply order-last basis-full;
+    }
+
     .gig-ticker__track {
       @apply w-auto;
       animation: none;
@@ -473,6 +494,10 @@ button:active,
     .gig-ticker__text {
       @apply min-w-0 flex-1 whitespace-normal;
       padding-right: 0;
+    }
+
+    .gig-ticker--awards .gig-ticker__text {
+      padding-left: 0;
     }
 
     .gig-ticker__text + .gig-ticker__text {
