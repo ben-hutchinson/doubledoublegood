@@ -132,6 +132,37 @@ export const gigTickerContent = {
   ] satisfies GigTickerEvent[],
 };
 
+export const smallBusinessAwards = {
+  // Set to false to restore the shop notice and the High House photo.
+  enabled: true,
+  eyebrow: 'Small Business Awards',
+  events: [
+    {
+      message:
+        'We’re delighted to share that Double Double Good Music Emporium has been nominated for the Small Business Awards.',
+    },
+    {
+      message: 'We’re also grateful to everyone who has supported our shop.',
+    },
+    {
+      message:
+        'If you’d like to vote for us, please fill out the form on Leigh’s website.',
+    },
+    { message: 'Or scan the QR code on our homepage.' },
+    {
+      message:
+        'Thank you for being part of the vinyl community and for your continued support.',
+    },
+  ] satisfies GigTickerEvent[],
+  voteUrl: 'https://www.leighingham.co.uk/take-action/5186/',
+  poster: {
+    alt: 'Small Business Awards poster with a QR code to vote',
+    height: 1552,
+    src: '/assets/home/small-business-awards.jpg',
+    width: 1168,
+  },
+};
+
 export const navigationItems: NavigationItem[] = [
   { href: '/about', label: 'About' },
   { href: '/find-us', label: 'Find Us' },

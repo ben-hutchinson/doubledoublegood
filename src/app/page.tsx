@@ -6,9 +6,15 @@ import {
   businessDetails,
   homeWhatWeDo,
   integrationSettings,
+  smallBusinessAwards,
 } from '@/lib/site-content';
 
 export default function HomePage() {
+  const showAwards = smallBusinessAwards.enabled;
+  const image = showAwards
+    ? smallBusinessAwards.poster
+    : homeWhatWeDo.shopfrontImage;
+
   return (
     <section className="space-y-10 py-2 lg:space-y-12 lg:py-4">
       <h1 className="sr-only">{businessDetails.name}</h1>
@@ -31,7 +37,7 @@ export default function HomePage() {
               </ContentCard>
               <InstagramReelPanel
                 className="xl:flex-1"
-                embedMinHeightClass="h-[24rem] sm:h-[28rem] xl:h-[44rem]"
+                embedMinHeightClass={`h-[24rem] sm:h-[28rem] ${showAwards ? 'xl:h-full xl:min-h-48' : 'xl:h-[44rem]'}`}
                 embedUrl={integrationSettings.instagramReelEmbedUrl}
                 fillAvailableHeight
                 heading="New stock"
@@ -39,17 +45,29 @@ export default function HomePage() {
               />
             </div>
 
-            <div className="media-zoom rounded-[1.2rem] xl:h-full">
+            <div
+              className={
+                showAwards
+                  ? 'order-first mx-auto w-full max-w-xl self-start xl:order-none xl:max-w-none'
+                  : 'media-zoom rounded-[1.2rem] xl:h-full'
+              }
+            >
               <Image
-                alt={homeWhatWeDo.shopfrontImage.alt}
-                className="h-full min-h-[30rem] w-full rounded-[1.2rem] object-cover xl:min-h-full"
-                height={homeWhatWeDo.shopfrontImage.height}
+                alt={image.alt}
+                className={
+                  showAwards
+                    ? 'h-auto w-full rounded-[1.2rem]'
+                    : 'h-full min-h-[30rem] w-full rounded-[1.2rem] object-cover xl:min-h-full'
+                }
+                height={image.height}
                 sizes="(min-width: 1280px) 44vw, 100vw"
-                src={homeWhatWeDo.shopfrontImage.src}
+                src={image.src}
                 style={{
-                  objectPosition: homeWhatWeDo.shopfrontImage.objectPosition,
+                  objectPosition: showAwards
+                    ? undefined
+                    : homeWhatWeDo.shopfrontImage.objectPosition,
                 }}
-                width={homeWhatWeDo.shopfrontImage.width}
+                width={image.width}
               />
             </div>
           </div>

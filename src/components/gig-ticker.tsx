@@ -2,6 +2,7 @@ import {
   type GigTickerEvent,
   gigTickerContent,
   shouldShowGigTicker,
+  smallBusinessAwards,
 } from '@/lib/site-content';
 
 function formatGigTickerEvent(event: GigTickerEvent) {
@@ -9,19 +10,24 @@ function formatGigTickerEvent(event: GigTickerEvent) {
 }
 
 export function GigTicker() {
-  const { events, eyebrow } = gigTickerContent;
-
   if (!shouldShowGigTicker(gigTickerContent)) {
     return null;
   }
 
+  const showAwards = smallBusinessAwards.enabled;
+  const { events, eyebrow } = showAwards
+    ? smallBusinessAwards
+    : gigTickerContent;
   const eventSummaries = events
     .map(formatGigTickerEvent)
     .filter((summary) => summary.trim().length > 0);
-  const marqueeText = eventSummaries.join('  •  ');
+  const marqueeText = eventSummaries.join(showAwards ? ' ' : '  •  ');
 
   return (
-    <section aria-label="Upcoming in-store shows" className="gig-ticker">
+    <section
+      aria-label={showAwards ? eyebrow : 'Upcoming in-store shows'}
+      className={showAwards ? 'gig-ticker gig-ticker--awards' : 'gig-ticker'}
+    >
       <span className="gig-ticker__eyebrow">{eyebrow}</span>
       {eventSummaries.length > 0 ? (
         <>
@@ -37,6 +43,14 @@ export function GigTicker() {
             </div>
           </div>
         </>
+      ) : null}
+      {showAwards ? (
+        <a
+          className="inline-flex min-h-9 shrink-0 items-center rounded-full border border-stone-400 px-3 text-sm font-bold hover:bg-stone-700"
+          href={smallBusinessAwards.voteUrl}
+        >
+          Vote for us
+        </a>
       ) : null}
     </section>
   );
