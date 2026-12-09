@@ -195,7 +195,7 @@ test.describe('public routes', () => {
     });
     const { events } = showAwards ? smallBusinessAwards : gigTickerContent;
     const messages = events.map((event) => event.message);
-    const message = messages.join('  •  ');
+    const message = messages.join(showAwards ? ' ' : '  •  ');
 
     await expect(ticker).toBeVisible();
     const voteLink = ticker.getByRole('link', { name: 'Vote for us' });
@@ -414,9 +414,11 @@ test.describe('public routes', () => {
     await expect(aboutSectionPanel).toHaveCSS('padding-left', '0px');
   });
 
-  test('home instagram reel fills more horizontal space while preserving height', async ({
+  test('home Instagram reel aligns with the awards poster on desktop', async ({
+    isMobile,
     page,
   }) => {
+    test.skip(isMobile, 'Desktop column alignment');
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto('/');
 
@@ -424,7 +426,22 @@ test.describe('public routes', () => {
     const frameBox = await instagramFrame.boundingBox();
 
     expect(frameBox?.width).toBeGreaterThan(520);
-    expect(frameBox?.height).toBeGreaterThan(650);
+    if (smallBusinessAwards.enabled) {
+      const poster = page.getByRole('img', {
+        name: smallBusinessAwards.poster.alt,
+      });
+      const [posterBottom, reelBottom] = await Promise.all([
+        poster.evaluate((element) => element.getBoundingClientRect().bottom),
+        instagramFrame.evaluate(
+          (element) => element.getBoundingClientRect().bottom,
+        ),
+      ]);
+
+      expect(frameBox?.height).toBeGreaterThanOrEqual(192);
+      expect(reelBottom).toBeCloseTo(posterBottom, 0);
+    } else {
+      expect(frameBox?.height).toBeGreaterThan(650);
+    }
   });
 
   test('about page carousel disables autoplay for reduced motion users', async ({

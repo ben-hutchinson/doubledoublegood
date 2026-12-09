@@ -37,7 +37,7 @@ export default function HomePage() {
               </ContentCard>
               <InstagramReelPanel
                 className="xl:flex-1"
-                embedMinHeightClass="h-[24rem] sm:h-[28rem] xl:h-[44rem]"
+                embedMinHeightClass={`h-[24rem] sm:h-[28rem] ${showAwards ? 'xl:h-full xl:min-h-48' : 'xl:h-[44rem]'}`}
                 embedUrl={integrationSettings.instagramReelEmbedUrl}
                 fillAvailableHeight
                 heading="New stock"

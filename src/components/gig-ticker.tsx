@@ -21,7 +21,7 @@ export function GigTicker() {
   const eventSummaries = events
     .map(formatGigTickerEvent)
     .filter((summary) => summary.trim().length > 0);
-  const marqueeText = eventSummaries.join('  •  ');
+  const marqueeText = eventSummaries.join(showAwards ? ' ' : '  •  ');
 
   return (
     <section
