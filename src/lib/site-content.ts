@@ -234,7 +234,7 @@ export const integrationSettings = {
     process.env.NEXT_PUBLIC_REVIEWS_WIDGET_ID ??
     '5c9dd34d-87e7-4dbe-828b-63797bbbfcbb',
   instagramReelEmbedUrl: getTrustedExternalUrl(
-    'https://www.instagram.com/reel/Dgj0wxFIuSN/embed/',
+    'https://www.instagram.com/reel/Dg13H0pocD9/embed/',
     {
       allowedHostnames: trustedHostnames.instagramEmbed,
     },
