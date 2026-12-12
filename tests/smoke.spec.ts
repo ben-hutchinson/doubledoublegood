@@ -716,7 +716,7 @@ test.describe('public routes', () => {
 
   test('home instagram reel uses the latest requested reel', () => {
     expect(integrationSettings.instagramReelEmbedUrl).toBe(
-      'https://www.instagram.com/reel/Dgj0wxFIuSN/embed/',
+      'https://www.instagram.com/reel/Dg13H0pocD9/embed/',
     );
   });
 
